@@ -1166,6 +1166,213 @@
         }
       }
 
+
+      // ============================================================================
+      // 9B. LAYERED KOREAN-STYLE BOUQUET WRAPPING & SATIN RIBBON BOW (360°)
+      // ============================================================================
+      const WRAP_PALETTES = {
+        champagne: {
+          outerBase: [0.76, 0.66, 0.56],
+          outerMid: [0.92, 0.85, 0.76],
+          outerRim: [1.00, 0.96, 0.90],
+          trimGold: [0.96, 0.82, 0.52],
+          tissue: [0.98, 0.95, 0.92],
+          ribbonD: [0.64, 0.28, 0.38],
+          ribbonL: [0.94, 0.62, 0.70],
+          ribbonHi: [1.00, 0.86, 0.88]
+        },
+        blush: {
+          outerBase: [0.78, 0.56, 0.62],
+          outerMid: [0.94, 0.76, 0.80],
+          outerRim: [1.00, 0.92, 0.94],
+          trimGold: [0.98, 0.86, 0.60],
+          tissue: [1.00, 0.97, 0.96],
+          ribbonD: [0.72, 0.52, 0.34],
+          ribbonL: [0.96, 0.80, 0.56],
+          ribbonHi: [1.00, 0.95, 0.82]
+        },
+        kraft: {
+          outerBase: [0.54, 0.40, 0.28],
+          outerMid: [0.74, 0.58, 0.42],
+          outerRim: [0.88, 0.76, 0.60],
+          trimGold: [0.96, 0.88, 0.74],
+          tissue: [0.98, 0.96, 0.90],
+          ribbonD: [0.58, 0.20, 0.28],
+          ribbonL: [0.88, 0.48, 0.56],
+          ribbonHi: [1.00, 0.80, 0.84]
+        }
+      };
+
+      function addBouquetWrap(root, style = 'champagne') {
+        const pal = WRAP_PALETTES[style] || WRAP_PALETTES.champagne;
+        const yWaist = -1.42;
+        const rWaist = 0.23;
+
+        // 1. Six overlapping 360° matte wrapping sheets (higher on sides/back, gently cupped at front)
+        const nSheets = 6;
+        for (let s = 0; s < nSheets; s++) {
+          const baseAng = (s * TAU) / nSheets + 0.26;
+          // Lower slightly on the +z front so front gardenia & daisy remain completely unobstructed
+          const frontFactor = Math.max(0, Math.sin(baseAng)); // +z is sin(ang)=1 when x=cos, z=sin
+          const topY = 0.08 - 0.62 * frontFactor + ((s % 2) ? 0.14 : -0.04);
+          const topR = 1.06 + ((s % 2) ? 0.08 : -0.02) - 0.08 * frontFactor;
+          const halfSpan = 0.68; // generous overlap around 360°
+          const radialOffset = (s % 2) * 0.026;
+          const pleatPhase = rnd(0, TAU);
+          const nPts = 2100;
+
+          for (let i = 0; i < nPts; i++) {
+            const u = Math.pow(rand(), 0.78); // 0 = waist, 1 = top rim
+            const v = rnd(-1, 1);             // -1..1 across sheet width
+            const av = Math.abs(v);
+
+            // Gentle scalloped / rounded-corner paper top silhouette
+            const cornerDrop = 0.16 * Math.pow(av, 2.4) * smooth(0.35, 1.0, u);
+            const y = yWaist + (topY - yWaist) * u - cornerDrop;
+
+            // Soft paper folds & pleats radiating from the pinched waist
+            const pleat = Math.sin(v * 7.5 + pleatPhase) * 0.032 * smooth(0.15, 0.9, u);
+            const flare = Math.pow(u, 0.88);
+            const r = rWaist + (topR - rWaist) * flare + radialOffset + pleat + 0.045 * av * av * u;
+            const ang = baseAng + v * halfSpan * (0.68 + 0.32 * u);
+
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const p = [ca * r, y, sa * r];
+            const n = norm([ca * 0.92, -0.35, sa * 0.92]);
+
+            let c = mix3(pal.outerBase, pal.outerMid, smooth(0.05, 0.72, u));
+            // Subtle paper fold shading
+            const foldShade = 0.90 + 0.14 * Math.cos(v * 7.5 + pleatPhase);
+            // Thin champagne-gold border along the top & side paper rim
+            const isTrim = (u > 0.945 || (av > 0.95 && u > 0.25));
+            if (isTrim) {
+              c = mix3(c, pal.trimGold, 0.82);
+            } else {
+              c = mix3(c, pal.outerRim, Math.max(smooth(0.80, 0.96, u) * 0.55, smooth(0.84, 0.96, av) * 0.35));
+            }
+
+            const sh = studioLight(n) * foldShade * (0.72 + 0.28 * smooth(0, 0.35, u)) * rnd(0.88, 1.12);
+            put(PTS, p, shade(c, sh), [0, 0, 0], rand(), 0);
+            if (i % 34 === 0) surfSamples.push(p);
+          }
+
+          // Soft glowing edge cilia along the top rim of each sheet
+          for (let h = 0; h < 55; h++) {
+            const v = rnd(-0.95, 0.95), av = Math.abs(v);
+            const u = 0.985;
+            const cornerDrop = 0.16 * Math.pow(av, 2.4);
+            const y = yWaist + (topY - yWaist) * u - cornerDrop;
+            const r = rWaist + (topR - rWaist) * Math.pow(u, 0.88) + radialOffset + 0.045 * av * av;
+            const ang = baseAng + v * halfSpan;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const p = [ca * r, y, sa * r];
+            const d = norm([ca * 0.7 + rnd(-0.25, 0.25), 0.7, sa * 0.7 + rnd(-0.25, 0.25)]).map(x => x * rnd(0.03, 0.065));
+            const seed = rand();
+            put(HAIR, p, pal.trimGold, d, seed, 0);
+            put(HAIR, p, pal.outerRim, d, seed, 1);
+          }
+        }
+
+        // 2. Inner translucent crinkled tissue lining peeking softly above the outer wrap
+        const nTissue = 8;
+        for (let k = 0; k < nTissue; k++) {
+          const baseAng = (k * TAU) / nTissue + 0.65;
+          const frontFactor = Math.max(0, Math.sin(baseAng));
+          const topY = 0.16 - 0.56 * frontFactor;
+          const topR = 0.96 - 0.06 * frontFactor;
+          for (let i = 0; i < 420; i++) {
+            const u = 0.52 + 0.48 * Math.pow(rand(), 0.72);
+            const v = rnd(-1, 1);
+            const crinkle = Math.sin(v * 11.0 + k * 2.1) * 0.045 * u;
+            const y = yWaist + (topY - yWaist) * u + Math.cos(v * 9.0 + k) * 0.04 * u;
+            const r = rWaist + (topR - rWaist) * Math.pow(u, 0.86) + crinkle;
+            const ang = baseAng + v * 0.46;
+            const p = [Math.cos(ang) * r, y, Math.sin(ang) * r];
+            const c = mix3(pal.outerMid, pal.tissue, smooth(0.55, 0.98, u));
+            put(PTS, p, shade(c, rnd(0.86, 1.12)), [0, 0, 0], rand(), 0);
+          }
+        }
+
+        // 3. Lower flared paper skirt below the ribbon tie (stems peek neatly at the very bottom)
+        const ySkirtBot = -2.28;
+        const rSkirtBot = 0.44;
+        for (let i = 0; i < 2400; i++) {
+          const u = rand(); // 0 = waist, 1 = bottom skirt edge
+          const ang = rnd(0, TAU);
+          const pleat = Math.sin(ang * 8.0) * 0.035 * u;
+          const y = yWaist + (ySkirtBot - yWaist) * u + Math.sin(ang * 6.0) * 0.03 * u;
+          const r = rWaist + (rSkirtBot - rWaist) * Math.pow(u, 0.92) + pleat;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const p = [ca * r, y, sa * r];
+          const n = norm([ca * 0.94, 0.25, sa * 0.94]);
+          let c = mix3(pal.outerBase, pal.outerMid, 0.25 + 0.55 * u);
+          if (u > 0.94) c = mix3(c, pal.trimGold, 0.75);
+          const sh = studioLight(n) * (0.86 + 0.16 * Math.cos(ang * 8.0)) * rnd(0.86, 1.12);
+          put(PTS, p, shade(c, sh), [0, 0, 0], rand(), 0);
+        }
+
+        // 4. Satin Ribbon Band circling the pinched waist
+        for (let i = 0; i < 1400; i++) {
+          const ang = rnd(0, TAU);
+          const bandV = rnd(-1, 1); // -1..1 ribbon width
+          const y = yWaist + bandV * 0.072;
+          const r = rWaist + 0.036 + 0.012 * (1 - bandV * bandV);
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const p = [ca * r, y, sa * r];
+          const n = norm([ca, bandV * 0.25, sa]);
+          let c = mix3(pal.ribbonD, pal.ribbonL, smooth(0.0, 0.85, 1 - Math.abs(bandV)));
+          const spec = Math.pow(Math.max(0, dot(n, LIGHT_KEY)), 3.0);
+          c = mix3(c, pal.ribbonHi, spec * 0.55);
+          put(PTS, p, shade(c, studioLight(n) * rnd(0.90, 1.12)), [0, 0, 0], rand(), 0);
+        }
+
+        // 5. Sculpted 3D Satin Bow on the front (+z) of the waist
+        const bowZ = rWaist + 0.055;
+        // Center knot
+        for (let i = 0; i < 360; i++) {
+          const u = rnd(-1, 1), v = rnd(-1, 1);
+          const x = u * 0.068;
+          const y = yWaist + v * 0.064;
+          const z = bowZ + 0.048 * Math.sqrt(Math.max(0, 1 - 0.6 * u * u - 0.6 * v * v));
+          const c = mix3(pal.ribbonD, pal.ribbonHi, 0.35 + 0.55 * (1 - Math.abs(v)));
+          put(PTS, [x, y, z], shade(c, rnd(0.88, 1.14)), [0, 0, 0], rand(), 0);
+        }
+
+        // Left & Right curved bow loops
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 900; i++) {
+            const t = rand();          // 0..1 around loop perimeter
+            const w = rnd(-1, 1);      // ribbon width
+            const a = t * TAU;
+            const loopX = side * (0.04 + 0.27 * Math.pow(Math.sin(a * 0.5), 0.78));
+            const loopY = yWaist + 0.135 * Math.sin(a) + w * 0.048 * (0.45 + 0.55 * Math.sin(a * 0.5));
+            const loopZ = bowZ + 0.02 + 0.105 * Math.sin(a * 0.5) - 0.03 * Math.cos(a);
+            const n = norm([side * 0.35, Math.cos(a) * 0.5, 0.85]);
+            let c = mix3(pal.ribbonD, pal.ribbonL, 0.30 + 0.65 * Math.sin(a * 0.5));
+            if (Math.abs(w) > 0.86) c = mix3(c, pal.ribbonHi, 0.55);
+            put(PTS, [loopX, loopY, loopZ], shade(c, studioLight(n) * rnd(0.88, 1.14)), [0, 0, 0], rand(), 0);
+          }
+        }
+
+        // Two flowing satin ribbon tails draping gracefully down the front skirt
+        for (const side of [-1, 1]) {
+          const tailLen = side < 0 ? 0.78 : 0.70;
+          for (let i = 0; i < 620; i++) {
+            const u = rand();     // 0 = knot, 1 = bottom tip
+            const w = rnd(-1, 1); // ribbon width
+            // V-notch cut at the bottom tip of the ribbon
+            if (u > 0.90 && Math.abs(w) < (u - 0.90) / 0.10) continue;
+            const x = side * (0.04 + 0.19 * Math.pow(u, 0.85) + 0.035 * Math.sin(u * 5.2)) + w * 0.044 * (0.75 + 0.35 * u);
+            const y = yWaist - 0.04 - tailLen * u;
+            const z = bowZ + 0.04 + 0.20 * u + 0.032 * Math.sin(u * 4.5 + (side > 0 ? 1.2 : 0));
+            const n = norm([side * 0.25, 0.15, 0.95]);
+            let c = mix3(pal.ribbonD, pal.ribbonL, 0.35 + 0.55 * (1 - Math.abs(w)));
+            if (Math.abs(w) > 0.85) c = mix3(c, pal.ribbonHi, 0.50);
+            put(PTS, [x, y, z], shade(c, studioLight(n) * rnd(0.88, 1.14)), [0, 0, 0], rand(), 0);
+          }
+        }
+      }
+
       // ============================================================================
       // 10. ASSEMBLE FULL 360° ROUND BOUQUET
       //     1 Sunflower · 3 Pink Tulips · 2 Gardenias · 5 Daisies · 5 Lavender · 3 Baby's Breath
@@ -1255,6 +1462,10 @@
           const yOff = -1.10 - (i % 2) * 0.30;
           addLeaf([ca * 0.16, yOff, sa * 0.16], [ca * 0.68, 0.72, sa * 0.68], ang, 0.96, 0.26);
         }
+
+        // 7B. Layered Korean-Style Bouquet Wrapping & Satin Ribbon Bow
+        // Pilihan warna wrapping tersedia: 'champagne', 'blush', 'kraft'
+        addBouquetWrap(root, 'champagne');
 
         // 8. Gossamer Connecting Lines
         const bins = new Map(), bh = 0.028;
