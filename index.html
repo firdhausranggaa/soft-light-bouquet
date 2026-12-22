@@ -357,7 +357,7 @@
     // KONFIGURASI UCAPAN (Edit bagian ini jika ingin menambahkan nama / ubah teks)
     // ============================================================================
     const CONFIG = {
-      to: "", // Nama penerima ucapan (maks 40 karakter)
+      to: "",
       title: "Happy Birthday",
       ribbon: "pink", // 'pink' | 'ivory' | 'lilac' | 'gold' | 'blue'
       message: "Wishing you a day filled with soft light, quiet moments, and big dreams. May this year be your most beautiful chapter yet."
@@ -667,7 +667,7 @@
         }
       }
 
-      for (let i = 0; i < 1800; i++) {
+      for (let i = 0; i < 2400; i++) {
         const f = Math.sqrt(rand()), th = rnd(0, TAU), r = Rd * 0.96 * f;
         const z = -Rd * 0.34 * Math.pow(Math.max(0, 1 - f * f), 0.6) - 0.01;
         const c = mix3([0.16, 0.32, 0.08], [0.36, 0.52, 0.16], 0.3 + 0.5 * f * rand());
@@ -696,8 +696,8 @@
         };
       };
       const nIn = Math.round(nRay * 0.78);
-      for (let i = 0; i < nRay; i++) addSunPetal(makeRay(base + i * TAU / nRay + rnd(-0.04, 0.04), false), false, 820, 80);
-      for (let i = 0; i < nIn; i++) addSunPetal(makeRay(base + (i + 0.5) * TAU / nIn + rnd(-0.05, 0.05), true), false, 700, 64);
+      for (let i = 0; i < nRay; i++) addSunPetal(makeRay(base + i * TAU / nRay + rnd(-0.04, 0.04), false), false, 1050, 96);
+      for (let i = 0; i < nIn; i++) addSunPetal(makeRay(base + (i + 0.5) * TAU / nIn + rnd(-0.05, 0.05), true), false, 880, 78);
 
       const sp = Rd * 1.75 / Math.sqrt(Nf), domeH = Rd * 0.13;
       const zf = r => { const f = r / Rd; return domeH * (1 - f * f) - Rd * 0.025 * Math.exp(-f * f * 25); };
@@ -1281,11 +1281,11 @@
     }
 
     function buildBouquet() {
-      // 1. Center Hero Sunflower (1 stem — crowning the round floral dome)
-      const sunPos = [0.00, 0.78, 0.22];
-      const sunAx = [0.00, 0.24, 0.97];
-      addTiedStem([sunPos[0], sunPos[1] - 0.08, sunPos[2] - 0.08], [0.00, -0.35, 0.14], 0.032, 2300, [0.15, 0.29, 0.09], [0.32, 0.50, 0.16]);
-      addSunflower(sunPos, sunAx, 0.26, 0.46, 26, 840);
+      // 1. Center Hero Sunflower (1 grand centerpiece bloom crowning the round floral dome)
+      const sunPos = [0.00, 0.90, 0.26];
+      const sunAx = [0.00, 0.22, 0.98];
+      addTiedStem([sunPos[0], sunPos[1] - 0.10, sunPos[2] - 0.10], [0.00, -0.32, 0.14], 0.038, 2500, [0.15, 0.29, 0.09], [0.32, 0.50, 0.16]);
+      addSunflower(sunPos, sunAx, 0.35, 0.62, 30, 1200);
 
       // 2. Three Soft Pink Tulips arranged 360° in a round dome
       const tulips = [
@@ -2013,9 +2013,9 @@ void main() {
       const asp = cv.width / cv.height;
       const isPortrait = asp < 0.85;
       const camW = CAM_W;
-      const camY = (isPortrait && noteVisible) ? 0.90 : 0.58;
-      const spanY = isPortrait ? 3.75 : 3.30;
-      const spanX = isPortrait ? 3.10 : 2.95;
+      const camY = (isPortrait && noteVisible) ? 0.86 : 0.54;
+      const spanY = isPortrait ? 3.92 : 3.45;
+      const spanX = isPortrait ? 3.15 : 3.00;
       const baseF = Math.min(camW / spanY, (camW * asp) / spanX);
 
       view.asp = asp; view.f = baseF * zoom.cur; view.camY = camY;
