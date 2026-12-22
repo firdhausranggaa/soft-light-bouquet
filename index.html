@@ -229,7 +229,7 @@
     }
 
     #card h1 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-family: "Cormorant Garamond", Georgia, serif;
       font-size: clamp(24px, 5.4vw, 30px);
       font-weight: 500;
@@ -238,20 +238,27 @@
       line-height: 1.1;
     }
 
+    #card .tagline {
+      margin: 0 0 10px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(14.5px, 3.6vw, 16.5px);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: rgba(255, 214, 224, 0.88);
+    }
+
+    #card .tagline:empty {
+      display: none;
+    }
+
     #card p.msg {
-      margin: 0 auto 10px;
+      margin: 0 auto;
       font-size: 13px;
       font-weight: 300;
       line-height: 1.6;
       color: rgba(248, 242, 236, 0.82);
       max-width: 360px;
-    }
-
-    #card .flower-note {
-      margin: 0;
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      color: rgba(255, 234, 214, 0.46);
     }
 
     body.nogl.bloomed #card {
@@ -345,9 +352,8 @@
   <section id="card" aria-label="Birthday message">
     <p class="to-line" id="toLine"></p>
     <h1 id="titleLine">Happy Birthday</h1>
+    <p class="tagline" id="taglineLine"></p>
     <p class="msg" id="msgLine"></p>
-    <p class="flower-note">Sunflower &middot; 3 Pink Tulips &middot; 2 Gardenias &middot; 5 Daisies &middot; 5 Lavender
-      &middot; Baby&rsquo;s Breath</p>
   </section>
 
   <div id="hint">Drag to rotate 360&deg; &middot; Tap for fireflies &middot; Pinch or scroll to zoom</div>
@@ -356,6 +362,7 @@
     const CONFIG = {
       to: "",
       title: "Happy Birthday",
+      subtitle: "pretty flowers for pretty girls",
       ribbon: "pink", // pink | ivory | lilac | gold | blue
       message: "Wishing you a day filled with soft light, quiet moments, and big dreams. May this year be your most beautiful chapter yet."
     };
@@ -364,6 +371,7 @@
     if (qTo) CONFIG.to = qTo.slice(0, 40);
     document.getElementById('toLine').textContent = CONFIG.to;
     document.getElementById('titleLine').textContent = CONFIG.title;
+    document.getElementById('taglineLine').textContent = CONFIG.subtitle;
     document.getElementById('msgLine').textContent = CONFIG.message;
 
     // Ambient chime audio
