@@ -1287,11 +1287,11 @@
       addTiedStem([sunPos[0], sunPos[1] - 0.10, sunPos[2] - 0.10], [0.00, -0.32, 0.14], 0.038, 2500, [0.15, 0.29, 0.09], [0.32, 0.50, 0.16]);
       addSunflower(sunPos, sunAx, 0.35, 0.62, 30, 1200);
 
-      // 2. Three Soft Pink Tulips arranged 360° in a round dome
+      // 2. Three Soft Pink Tulips with natural staggered heights (360°)
       const tulips = [
-        { c: [-0.76, 0.26, 0.34], a: [-0.54, 0.26, 0.80], L: 0.84, open: 0.14, blush: false },
-        { c: [0.76, 0.22, 0.32], a: [0.56, 0.22, 0.80], L: 0.82, open: 0.15, blush: true },
-        { c: [-0.04, 0.52, -0.58], a: [-0.05, 0.36, -0.93], L: 0.84, open: 0.14, blush: false }
+        { c: [-0.78, 0.44, 0.34], a: [-0.52, 0.28, 0.80], L: 0.84, open: 0.14, blush: false }, // left higher
+        { c: [0.76, 0.06, 0.34], a: [0.56, 0.20, 0.80], L: 0.80, open: 0.15, blush: true }, // right lower
+        { c: [-0.14, 0.70, -0.58], a: [-0.12, 0.38, -0.92], L: 0.86, open: 0.14, blush: false }  // back tallest
       ];
       for (const tp of tulips) {
         const ax = norm(tp.a);
@@ -1300,11 +1300,11 @@
         addPinkTulip(tp.c, tp.a, tp.L, { open: tp.open, blush: tp.blush, n: 2300 });
       }
 
-      // 3. Two Colored Pastel Gardenias (Soft Peach Front-Left & Powder Blue Back-Right)
+      // 3. Two Colored Pastel Gardenias at distinct tiers (Peach Front-Left Low & Powder Blue Back-Right Mid)
       // Pilihan warna tersedia: 'peach', 'blue', 'coral', 'mint'
       const gardenias = [
-        { c: [-0.44, -0.28, 0.56], a: [-0.34, 0.16, 0.92], L: 0.62, petals: 18, color: 'peach' },
-        { c: [0.54, -0.10, -0.50], a: [0.54, 0.22, -0.81], L: 0.60, petals: 17, color: 'blue' }
+        { c: [-0.44, -0.34, 0.56], a: [-0.34, 0.14, 0.93], L: 0.62, petals: 18, color: 'peach' },
+        { c: [0.54, 0.08, -0.50], a: [0.54, 0.24, -0.80], L: 0.60, petals: 17, color: 'blue' }
       ];
       for (const g of gardenias) {
         const ax = norm(g.a);
@@ -1313,13 +1313,13 @@
         addGardenia(g.c, g.a, g.L, { petals: g.petals, color: g.color });
       }
 
-      // 4. Five Cheerful White & Gold Daisies distributed 360° around the dome
+      // 4. Five Cheerful White & Gold Daisies tiered from low to high around the 360° dome
       const daisies = [
-        { c: [0.48, -0.30, 0.58], a: [0.36, 0.16, 0.92], L: 0.36 },
-        { c: [-0.96, -0.14, -0.16], a: [-0.90, 0.26, -0.34], L: 0.35 },
-        { c: [0.96, -0.12, 0.08], a: [0.92, 0.26, 0.28], L: 0.35 },
-        { c: [-0.52, -0.24, -0.56], a: [-0.52, 0.18, -0.83], L: 0.36 },
-        { c: [0.48, 0.86, -0.38], a: [0.44, 0.48, -0.76], L: 0.34 }
+        { c: [0.48, -0.38, 0.58], a: [0.36, 0.14, 0.92], L: 0.36 }, // front-right low
+        { c: [-0.96, -0.02, -0.14], a: [-0.90, 0.26, -0.34], L: 0.35 }, // left mid
+        { c: [0.96, 0.34, 0.08], a: [0.90, 0.30, 0.30], L: 0.35 }, // right mid-high
+        { c: [-0.54, -0.28, -0.56], a: [-0.52, 0.16, -0.84], L: 0.36 }, // back-left low
+        { c: [0.46, 0.88, -0.38], a: [0.44, 0.48, -0.76], L: 0.34 }  // back-right high
       ];
       for (const ds of daisies) {
         const ax = norm(ds.a);
@@ -1328,27 +1328,34 @@
         addDaisy(ds.c, ds.a, ds.L, 18);
       }
 
-      // 5. Five English Lavender Spikes fanning out in a 360° round crown
-      for (let i = 0; i < 5; i++) {
-        const ang = (i * TAU) / 5 + 0.35;
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        const rTop = 0.94 + (i % 2) * 0.18;
-        const hTop = 1.54 - (i % 2) * 0.16;
-        const top = [ca * rTop, hTop, sa * rTop];
-        const mid = [ca * rTop * 0.62, hTop - 1.12, sa * rTop * 0.62];
-        const base = [ca * rTop * 0.60, hTop - 1.08, sa * rTop * 0.60];
-        addTiedStem(base, [ca * rTop * 0.42, base[1] - 0.38, sa * rTop * 0.42], 0.015, 1450, [0.20, 0.32, 0.22], [0.42, 0.56, 0.42]);
+      // 5. Five English Lavender Spikes at clearly varied, organic heights (front sunflower stays unobstructed)
+      const lavSpecs = [
+        { ang: 3.10, rTop: 1.24, hTop: 1.24, L: 0.88 }, // left flank (low)
+        { ang: 0.04, rTop: 1.18, hTop: 1.66, L: 0.96 }, // right flank (mid-high)
+        { ang: 3.93, rTop: 0.98, hTop: 1.98, L: 1.06 }, // back-left (tall)
+        { ang: 5.50, rTop: 1.16, hTop: 1.44, L: 0.92 }, // back-right (mid-low)
+        { ang: 4.71, rTop: 0.88, hTop: 2.12, L: 1.04 }  // back-center (tallest crown)
+      ];
+      for (const lv of lavSpecs) {
+        const ca = Math.cos(lv.ang), sa = Math.sin(lv.ang);
+        const spikeDrop = lv.L * 1.06;
+        const top = [ca * lv.rTop, lv.hTop, sa * lv.rTop];
+        const mid = [ca * lv.rTop * 0.64, lv.hTop - spikeDrop * 1.04, sa * lv.rTop * 0.64];
+        const base = [ca * lv.rTop * 0.62, lv.hTop - spikeDrop, sa * lv.rTop * 0.62];
+        addTiedStem(base, [ca * lv.rTop * 0.44, base[1] - 0.38, sa * lv.rTop * 0.44], 0.015, 1450, [0.20, 0.32, 0.22], [0.42, 0.56, 0.42]);
         addStem(top, mid, base, 0.013, 680, [0.24, 0.34, 0.28], [0.46, 0.58, 0.48]);
-        addLavenderSpike(base, top, mid, 0.98);
+        addLavenderSpike(base, top, mid, lv.L);
       }
 
-      // 6. Three Airy Baby's Breath Sprays woven 360°
-      for (let i = 0; i < 3; i++) {
-        const ang = (i * TAU) / 3 + 0.95;
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        const origin = [ca * 0.38, 0.34, sa * 0.38];
-        const mainTip = [ca * 1.06, 1.08, sa * 1.06];
-        addBabysBreathSpray(origin, mainTip);
+      // 6. Three Airy Baby's Breath Sprays at staggered heights (360°)
+      const bbSpecs = [
+        { ang: 0.95, rO: 0.36, yO: 0.14, rT: 1.02, yT: 0.84 }, // low airy spray
+        { ang: 3.04, rO: 0.38, yO: 0.42, rT: 1.08, yT: 1.28 }, // mid airy spray
+        { ang: 5.14, rO: 0.36, yO: 0.56, rT: 1.04, yT: 1.54 }  // high airy spray
+      ];
+      for (const bb of bbSpecs) {
+        const ca = Math.cos(bb.ang), sa = Math.sin(bb.ang);
+        addBabysBreathSpray([ca * bb.rO, bb.yO, sa * bb.rO], [ca * bb.rT, bb.yT, sa * bb.rT]);
       }
 
       // 7. Six Anchoring Leaves fanning outward just above the ribbon tie
@@ -1690,7 +1697,7 @@ void main() {
 
   if (uMode < 0.5) {
     float radial = length(p.xz);
-    float heightNorm = clamp((p.y + 3.0) / 4.6, 0.0, 1.0);
+    float heightNorm = clamp((p.y + 3.0) / 5.15, 0.0, 1.0);
     float stagger = clamp(heightNorm * 0.34 + radial * 0.18 + s * 0.15, 0.0, 0.66);
     float b = clamp((uBloom - stagger) / max(0.001, 1.0 - stagger), 0.0, 1.0);
     float inv = 1.0 - b;
@@ -2013,9 +2020,9 @@ void main() {
       const asp = cv.width / cv.height;
       const isPortrait = asp < 0.85;
       const camW = CAM_W;
-      const camY = (isPortrait && noteVisible) ? 0.86 : 0.54;
-      const spanY = isPortrait ? 3.92 : 3.45;
-      const spanX = isPortrait ? 3.15 : 3.00;
+      const camY = (isPortrait && noteVisible) ? 0.80 : 0.46;
+      const spanY = isPortrait ? 4.10 : 3.65;
+      const spanX = isPortrait ? 3.25 : 3.05;
       const baseF = Math.min(camW / spanY, (camW * asp) / spanX);
 
       view.asp = asp; view.f = baseF * zoom.cur; view.camY = camY;
